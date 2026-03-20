@@ -1,0 +1,1446 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GMAO Prédictive — Rames ZM · ONCF</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root {
+  --bg: #f4f6fa;
+  --bg2: #ffffff;
+  --bg3: #f0f3f8;
+  --bg4: #e5eaf3;
+  --border: rgba(0,0,0,0.08);
+  --border2: rgba(0,0,0,0.14);
+  --accent: #f97316;
+  --accent2: #ea580c;
+  --accent3: #c2410c;
+  --green: #16a34a;
+  --yellow: #d97706;
+  --red: #dc2626;
+  --orange: #f97316;
+  --text: #111827;
+  --text2: #6b7280;
+  --text3: #9ca3af;
+  --font: 'IBM Plex Sans', sans-serif;
+  --mono: 'IBM Plex Mono', monospace;
+  --display: 'Space Mono', monospace;
+  --radius: 12px;
+  --radius2: 8px;
+  --shadow: 0 4px 24px rgba(0,0,0,0.1);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:var(--font);background:#f4f6fa;color:var(--text);min-height:100vh;overflow-x:hidden}
+input,button,select,textarea{font-family:var(--font)}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:#f0f3f8}
+::-webkit-scrollbar-thumb{background:#d1d5db;border-radius:3px}
+
+/* ===================== LOGIN ===================== */
+#login-screen {
+  min-height:100vh;display:flex;align-items:stretch;
+  background:#fff;position:relative;overflow:hidden;
+}
+.login-left {
+  flex:1;background:linear-gradient(145deg,#f97316 0%,#ea580c 50%,#c2410c 100%);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:48px;position:relative;overflow:hidden;
+}
+.login-left::before{
+  content:'';position:absolute;inset:0;
+  background:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.06'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+}
+.login-left-content{position:relative;z-index:1;text-align:center;}
+.login-left-title{font-family:var(--display);font-size:22px;color:#fff;letter-spacing:0.05em;margin-bottom:8px;font-weight:700;}
+.login-left-sub{font-size:14px;color:rgba(255,255,255,0.8);line-height:1.6;font-family:var(--font);}
+.login-left-divider{width:48px;height:2px;background:rgba(255,255,255,0.4);margin:20px auto;}
+.login-left-meta{font-size:12px;color:rgba(255,255,255,0.6);font-family:var(--mono);letter-spacing:0.06em;}
+.login-clock-big{
+  font-family:var(--display);font-size:42px;font-weight:700;
+  color:#fff;letter-spacing:0.05em;margin-bottom:6px;
+}
+.login-clock-date{font-size:13px;color:rgba(255,255,255,0.75);font-family:var(--mono);margin-bottom:32px;}
+.login-right {
+  width:460px;background:#fff;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:56px 52px;
+}
+.login-box {width:100%;}
+.login-title{font-size:20px;font-weight:700;color:#1a1a1a;margin-bottom:4px;line-height:1.3;font-family:var(--display);}
+.login-sub{font-size:13px;color:#6b7280;margin-bottom:28px;line-height:1.5}
+
+/* Hint box */
+.login-hint{
+  background:#fff8f3;border:1px solid rgba(249,115,22,0.25);
+  border-radius:var(--radius2);padding:12px 14px;margin-bottom:22px;
+  font-size:11.5px;color:#6b7280;font-family:var(--mono);line-height:1.8;
+}
+.login-hint strong{color:#ea580c;font-weight:600;}
+.login-hint .hint-title{
+  font-size:10px;letter-spacing:0.08em;color:#f97316;
+  margin-bottom:6px;display:block;text-transform:uppercase;
+}
+
+.form-group{margin-bottom:18px}
+.form-label{font-size:11px;color:#6b7280;font-family:var(--mono);letter-spacing:0.07em;margin-bottom:7px;display:block;text-transform:uppercase}
+.form-input {
+  width:100%;padding:11px 14px;
+  background:#f9fafb;border:1.5px solid #e5e7eb;
+  border-radius:var(--radius2);color:#111;font-size:14px;
+  transition:border-color .2s,box-shadow .2s;outline:none;
+}
+.form-input:focus{border-color:#f97316;box-shadow:0 0 0 3px rgba(249,115,22,0.12)}
+.form-input::placeholder{color:#9ca3af}
+.btn-login {
+  width:100%;padding:13px;
+  background:linear-gradient(135deg,#f97316,#ea580c);
+  border:none;border-radius:var(--radius2);
+  color:#fff;font-size:14px;font-weight:700;
+  cursor:pointer;letter-spacing:0.04em;
+  transition:opacity .2s,transform .1s,box-shadow .2s;
+  box-shadow:0 4px 14px rgba(249,115,22,0.35);
+}
+.btn-login:hover{opacity:0.92;box-shadow:0 6px 20px rgba(249,115,22,0.45)}
+.btn-login:active{transform:scale(0.99)}
+.login-error{
+  font-size:12px;color:#ef4444;text-align:center;
+  margin-top:12px;min-height:16px;font-family:var(--mono);
+}
+.login-footer{
+  text-align:center;margin-top:28px;
+  font-size:11px;color:#9ca3af;font-family:var(--mono);
+}
+
+/* ===================== APP ===================== */
+#app{display:none;min-height:100vh;flex-direction:column}
+#app.visible{display:flex}
+
+/* SIDEBAR */
+.sidebar {
+  width:220px;background:#fff;border-right:1px solid #e5e7eb;
+  display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:100;
+}
+.sidebar-logo {
+  padding:20px 18px 16px;border-bottom:1px solid #e5e7eb;
+  display:flex;align-items:center;gap:10px;
+}
+.sidebar-logo-icon {
+  width:32px;height:32px;border-radius:8px;
+  background:linear-gradient(135deg,rgba(249,115,22,0.2),rgba(234,88,12,0.2));
+  border:1px solid rgba(249,115,22,0.2);
+  display:flex;align-items:center;justify-content:center;
+}
+.sidebar-logo-icon svg{width:16px;height:16px}
+.sidebar-logo-text{font-family:var(--display);font-size:12px;letter-spacing:0.05em;color:#111827}
+.sidebar-logo-sub{font-size:9px;color:#6b7280;font-family:var(--mono);letter-spacing:0.06em}
+.sidebar-nav{flex:1;padding:14px 10px;overflow-y:auto;background:#fff}
+.nav-section-label{
+  font-size:9px;color:#9ca3af;font-family:var(--mono);
+  letter-spacing:0.1em;padding:10px 8px 5px;
+}
+.nav-item {
+  display:flex;align-items:center;gap:10px;padding:9px 10px;
+  border-radius:var(--radius2);cursor:pointer;
+  font-size:13px;color:#6b7280;margin-bottom:2px;
+  transition:background .15s,color .15s;border:none;background:none;width:100%;text-align:left;
+}
+.nav-item:hover{background:#f9fafb;color:#111}
+.nav-item.active{background:rgba(249,115,22,0.1);color:var(--accent);border:0.5px solid rgba(249,115,22,0.2)}
+.nav-item svg{width:16px;height:16px;flex-shrink:0}
+.nav-badge{
+  margin-left:auto;font-size:10px;padding:1px 7px;
+  border-radius:20px;background:rgba(220,38,38,0.12);
+  color:var(--red);font-family:var(--mono);
+}
+.sidebar-user{
+  padding:14px 16px;border-top:1px solid #e5e7eb;
+  display:flex;align-items:center;gap:10px;
+}
+.user-avatar{
+  width:32px;height:32px;border-radius:50%;
+  background:linear-gradient(135deg,#f97316,#ea580c);
+  display:flex;align-items:center;justify-content:center;
+  font-size:12px;font-weight:700;color:#fff;flex-shrink:0;
+}
+.user-name{font-size:12px;color:#111827;font-weight:500}
+.user-role{font-size:10px;color:#6b7280;font-family:var(--mono)}
+.btn-logout{
+  margin-left:auto;background:none;border:none;cursor:pointer;
+  color:var(--text3);transition:color .15s;padding:4px;border-radius:4px;
+}
+.btn-logout:hover{color:var(--red)}
+.btn-logout svg{width:14px;height:14px}
+
+/* MAIN */
+.main{margin-left:220px;flex:1;display:flex;flex-direction:column;min-height:100vh;background:#f4f6fa}
+.topbar{
+  padding:16px 24px;background:#fff;border-bottom:1px solid #e5e7eb;
+  display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;z-index:50;
+}
+.topbar-title{font-size:16px;font-weight:600;color:#111827}
+.topbar-sub{font-size:12px;color:#6b7280;font-family:var(--mono);margin-top:1px}
+.topbar-right{display:flex;align-items:center;gap:12px}
+.clock{font-family:var(--mono);font-size:13px;color:#f97316;letter-spacing:0.05em}
+.pulse-dot{
+  width:8px;height:8px;border-radius:50%;background:var(--green);
+  animation:pulse 2s infinite;
+}
+@keyframes pulse{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(22,163,74,0.4)}50%{opacity:0.8;box-shadow:0 0 0 5px rgba(22,163,74,0)}}
+.live-label{font-size:11px;color:#16a34a;font-family:var(--mono)}
+
+/* PAGES */
+.page{display:none;padding:24px;animation:fadeIn .2s ease;background:#f4f6fa;min-height:100vh}
+.page.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+
+/* CARDS */
+.card{background:#fff;border:1px solid #e5e7eb;border-radius:var(--radius);padding:20px}
+.card-sm{background:#fff;border:1px solid #e5e7eb;border-radius:var(--radius);padding:14px}
+.card-title{font-size:11px;color:#6b7280;font-family:var(--mono);letter-spacing:0.08em;margin-bottom:14px}
+
+/* KPI grid */
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px}
+.kpi-card{
+  background:#fff;border:1px solid #e5e7eb;border-radius:var(--radius);
+  padding:18px 20px;position:relative;overflow:hidden;
+}
+.kpi-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+}
+.kpi-card.kpi-blue::before{background:linear-gradient(90deg,#f97316,transparent)}
+.kpi-card.kpi-purple::before{background:linear-gradient(90deg,#ea580c,transparent)}
+.kpi-card.kpi-red::before{background:linear-gradient(90deg,#dc2626,transparent)}
+.kpi-card.kpi-green::before{background:linear-gradient(90deg,#16a34a,transparent)}
+.kpi-label{font-size:11px;color:#6b7280;font-family:var(--mono);margin-bottom:8px;letter-spacing:0.06em}
+.kpi-val{font-size:28px;font-weight:600;color:#111827;font-family:var(--display);letter-spacing:-0.02em}
+.kpi-sub{font-size:11px;color:#6b7280;margin-top:4px}
+.kpi-trend{position:absolute;right:16px;top:16px;font-size:11px;font-family:var(--mono);}
+.trend-up{color:var(--red)}
+.trend-down{color:var(--green)}
+
+/* RAME STATUS GRID */
+.rame-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+.rame-card{
+  background:#fff;border:1px solid #e5e7eb;border-radius:var(--radius);
+  padding:14px;cursor:pointer;transition:border-color .2s,transform .1s;position:relative;
+  box-shadow:0 1px 4px rgba(0,0,0,0.06);
+}
+.rame-card:hover{border-color:#d1d5db;transform:translateY(-1px);box-shadow:0 4px 12px rgba(0,0,0,0.08)}
+.rame-card.selected{border-color:#f97316;background:rgba(249,115,22,0.04)}
+.rame-card.status-critical{border-left:3px solid var(--red)}
+.rame-card.status-warning{border-left:3px solid var(--orange)}
+.rame-card.status-ok{border-left:3px solid var(--green)}
+.rame-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.rame-id{font-family:var(--display);font-size:15px;color:#111827;letter-spacing:0.04em}
+.status-badge{
+  font-size:9px;font-family:var(--mono);padding:2px 8px;
+  border-radius:20px;letter-spacing:0.06em;
+}
+.badge-critical{background:rgba(220,38,38,0.1);color:#dc2626;border:0.5px solid rgba(220,38,38,0.25)}
+.badge-warning{background:rgba(217,119,6,0.1);color:#d97706;border:0.5px solid rgba(217,119,6,0.25)}
+.badge-ok{background:rgba(22,163,74,0.1);color:#16a34a;border:0.5px solid rgba(22,163,74,0.25)}
+.prob-row{margin:6px 0 2px}
+.prob-label-row{display:flex;justify-content:space-between;font-size:10px;color:#6b7280;font-family:var(--mono);margin-bottom:3px}
+.prob-bar{height:4px;background:#e5e7eb;border-radius:2px;overflow:hidden}
+.prob-fill{height:100%;border-radius:2px;transition:width .5s}
+.fill-r{background:var(--red)}
+.fill-o{background:var(--orange)}
+.fill-g{background:var(--green)}
+.rame-meta-row{display:flex;justify-content:space-between;margin-top:8px;font-size:10px;color:#6b7280;font-family:var(--mono)}
+
+/* DETAIL PANEL */
+.detail-wrap{
+  position:fixed;right:0;top:0;bottom:0;width:400px;
+  background:#fff;border-left:1px solid #d1d5db;
+  z-index:200;transform:translateX(100%);transition:transform .25s;
+  display:flex;flex-direction:column;overflow:hidden;
+}
+.detail-wrap.open{transform:translateX(0)}
+.detail-header{
+  padding:20px;border-bottom:1px solid #e5e7eb;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.detail-rame-name{font-family:var(--display);font-size:20px;color:#111827}
+.btn-close{
+  background:none;border:none;cursor:pointer;color:var(--text2);
+  padding:6px;border-radius:6px;transition:background .15s;
+}
+.btn-close:hover{background:#f9fafb;color:var(--text)}
+.btn-close svg{width:18px;height:18px}
+.detail-body{flex:1;overflow-y:auto;padding:20px}
+.detail-section{margin-bottom:22px}
+.detail-section-title{
+  font-size:10px;color:#9ca3af;font-family:var(--mono);
+  letter-spacing:0.1em;margin-bottom:10px;text-transform:uppercase;
+}
+.stat-list{display:flex;flex-direction:column;gap:0}
+.stat-row{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:8px 0;border-bottom:1px solid #f0f3f8;
+}
+.stat-row:last-child{border-bottom:none}
+.stat-key{font-size:12px;color:#6b7280}
+.stat-val{font-size:12px;font-family:var(--mono);color:#111827;font-weight:500}
+.stat-val.danger{color:var(--red)}
+.stat-val.warning{color:var(--orange)}
+.stat-val.ok{color:var(--green)}
+.prob-bars-detail{display:flex;flex-direction:column;gap:8px}
+.pbd-row{display:flex;align-items:center;gap:10px}
+.pbd-label{font-size:11px;color:#6b7280;font-family:var(--mono);width:50px}
+.pbd-bar{flex:1;height:8px;background:#e5e7eb;border-radius:4px;overflow:hidden}
+.pbd-fill{height:100%;border-radius:4px}
+.pbd-val{font-size:11px;font-family:var(--mono);width:42px;text-align:right}
+.history-list{display:flex;flex-direction:column;gap:6px}
+.history-item{
+  background:#f9fafb;border:1px solid #e5e7eb;
+  border-radius:var(--radius2);padding:10px 12px;
+}
+.hi-date{font-size:10px;color:#9ca3af;font-family:var(--mono);margin-bottom:3px}
+.hi-type{font-size:12px;color:#111827;font-weight:500}
+.hi-comp{font-size:11px;color:#6b7280;margin-top:2px}
+.hi-badge{
+  display:inline-block;font-size:9px;font-family:var(--mono);
+  padding:1px 7px;border-radius:20px;margin-top:4px;
+}
+
+/* CHARTS */
+.chart-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:20px}
+.chart-card{background:#fff;border:1px solid #e5e7eb;border-radius:var(--radius);padding:18px}
+.chart-title{font-size:11px;color:#6b7280;font-family:var(--mono);letter-spacing:0.08em;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between}
+.chart-wrap{position:relative;height:200px}
+
+/* ADD INCIDENT */
+.incident-form{background:#fff;border:1px solid #e5e7eb;border-radius:var(--radius);padding:24px;max-width:700px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.form-group-app{margin-bottom:14px}
+.form-label-app{font-size:11px;color:var(--text2);font-family:var(--mono);letter-spacing:0.06em;margin-bottom:6px;display:block}
+.form-input-app{
+  width:100%;padding:10px 12px;
+  background:#f9fafb;border:1.5px solid #e5e7eb;
+  border-radius:var(--radius2);color:#111;font-size:13px;
+  outline:none;transition:border-color .2s;
+}
+.form-input-app:focus{border-color:#f97316;box-shadow:0 0 0 3px rgba(249,115,22,0.1)}
+.form-select-app{
+  width:100%;padding:10px 12px;
+  background:#f9fafb;border:1.5px solid #e5e7eb;
+  border-radius:var(--radius2);color:#111;font-size:13px;
+  outline:none;transition:border-color .2s;cursor:pointer;
+}
+.form-select-app:focus{border-color:#f97316}
+.form-textarea{
+  width:100%;padding:10px 12px;
+  background:#f9fafb;border:1.5px solid #e5e7eb;
+  border-radius:var(--radius2);color:#111;font-size:13px;
+  outline:none;resize:vertical;min-height:80px;font-family:var(--font);
+  transition:border-color .2s;
+}
+.form-textarea:focus{border-color:#f97316}
+.btn-submit{
+  padding:11px 24px;
+  background:linear-gradient(135deg,#f97316,#ea580c);
+  border:none;
+  color:#fff;border-radius:var(--radius2);
+  font-size:13px;font-weight:500;cursor:pointer;
+  transition:background .2s,border-color .2s;font-family:var(--font);
+}
+.btn-submit:hover{opacity:0.9}
+.btn-cancel{
+  padding:11px 24px;background:none;border:1px solid #d1d5db;
+  color:#6b7280;border-radius:var(--radius2);font-size:13px;cursor:pointer;
+  margin-left:10px;transition:background .15s;font-family:var(--font);
+}
+.btn-cancel:hover{background:#f3f4f6}
+.success-toast{
+  position:fixed;bottom:24px;right:24px;z-index:999;
+  background:#fff;border:1px solid rgba(22,163,74,0.4);
+  border-radius:var(--radius);padding:14px 20px;
+  display:flex;align-items:center;gap:10px;
+  box-shadow:0 0 20px rgba(0,230,118,0.1),var(--shadow);
+  transform:translateY(80px);opacity:0;transition:all .3s;font-size:13px;
+}
+.success-toast.show{transform:translateY(0);opacity:1}
+.toast-dot{width:8px;height:8px;border-radius:50%;background:var(--green);flex-shrink:0}
+
+/* PARETO TABLE */
+.pareto-table{width:100%;border-collapse:collapse}
+.pareto-table th{
+  font-size:10px;color:#9ca3af;font-family:var(--mono);
+  letter-spacing:0.08em;padding:8px 12px;text-align:left;
+  border-bottom:1px solid #e5e7eb;
+}
+.pareto-table td{padding:9px 12px;font-size:12px;border-bottom:1px solid #f0f3f8}
+.pareto-table tr:last-child td{border-bottom:none}
+.pareto-table tr:hover td{background:#f9fafb}
+.pareto-bar-cell{width:120px}
+.pareto-mini-bar{height:6px;background:#e5e7eb;border-radius:3px;overflow:hidden;margin-top:2px}
+.pareto-mini-fill{height:100%;border-radius:3px}
+
+/* RISK MATRIX */
+.risk-cell{
+  height:52px;border-radius:6px;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;font-size:9px;font-family:var(--mono);
+  text-align:center;line-height:1.3;cursor:default;
+}
+.rc-low{background:rgba(0,230,118,0.1);border:1px solid rgba(0,230,118,0.15);color:#00e676}
+.rc-med{background:rgba(255,145,0,0.1);border:1px solid rgba(255,145,0,0.15);color:#ff9100}
+.rc-high{background:rgba(255,68,68,0.1);border:1px solid rgba(255,68,68,0.15);color:#ff4444}
+
+/* ALERT SECTION */
+.alert-list{display:flex;flex-direction:column;gap:8px;margin-bottom:20px}
+.alert-item{
+  display:flex;align-items:flex-start;gap:12px;
+  background:#fff;border:1px solid #e5e7eb;
+  border-radius:var(--radius);padding:14px 16px;
+  border-left:3px solid;
+}
+.alert-item.al-red{border-left-color:var(--red)}
+.alert-item.al-orange{border-left-color:var(--orange)}
+.alert-item.al-blue{border-left-color:var(--accent)}
+.alert-icon{
+  width:32px;height:32px;border-radius:8px;
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;font-size:14px;
+}
+.ai-red{background:rgba(255,68,68,0.15);color:var(--red)}
+.ai-orange{background:rgba(255,145,0,0.15);color:var(--orange)}
+.ai-blue{background:rgba(0,212,255,0.15);color:var(--accent)}
+.alert-body{flex:1}
+.alert-title{font-size:13px;font-weight:500;color:#111827;margin-bottom:3px}
+.alert-desc{font-size:11px;color:#6b7280;line-height:1.5}
+.alert-date{font-size:10px;color:#9ca3af;font-family:var(--mono);margin-top:4px}
+
+/* TIMELINE */
+.timeline-list{display:flex;flex-direction:column;position:relative;padding-left:20px}
+.timeline-list::before{content:'';position:absolute;left:6px;top:0;bottom:0;width:1px;background:#e5e7eb}
+.tl-item{position:relative;margin-bottom:14px;padding-left:16px}
+.tl-dot{
+  position:absolute;left:-14px;top:4px;width:10px;height:10px;
+  border-radius:50%;border:2px solid;flex-shrink:0;background:#fff;
+}
+.tl-dot.d-red{border-color:var(--red)}
+.tl-dot.d-orange{border-color:var(--orange)}
+.tl-dot.d-blue{border-color:var(--accent)}
+.tl-date{font-size:10px;color:#9ca3af;font-family:var(--mono);margin-bottom:2px}
+.tl-content{background:#f9fafb;border:1px solid #e5e7eb;border-radius:var(--radius2);padding:10px 12px}
+.tl-title{font-size:12px;font-weight:500;color:#111827}
+.tl-sub{font-size:11px;color:#6b7280;margin-top:2px}
+.tl-tags{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+.tl-tag{
+  font-size:9px;font-family:var(--mono);padding:2px 7px;
+  border-radius:20px;letter-spacing:0.04em;
+}
+.tag-red{background:rgba(255,68,68,0.1);color:var(--red);border:0.5px solid rgba(255,68,68,0.2)}
+.tag-orange{background:rgba(255,145,0,0.1);color:var(--orange);border:0.5px solid rgba(255,145,0,0.2)}
+.tag-blue{background:rgba(0,212,255,0.1);color:var(--accent);border:0.5px solid rgba(0,212,255,0.2)}
+.tag-gray{background:rgba(0,0,0,0.04);color:var(--text2);border:0.5px solid var(--border)}
+
+@media(max-width:900px){
+  .kpi-grid{grid-template-columns:repeat(2,1fr)}
+  .chart-grid{grid-template-columns:1fr}
+}
+.section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.section-title{font-size:14px;font-weight:500;color:#111}
+.section-badge{font-size:10px;color:#6b7280;font-family:var(--mono)}
+.divider{height:1px;background:var(--border);margin:20px 0}
+</style>
+</head>
+<body>
+
+<!-- ===================== LOGIN ===================== -->
+<div id="login-screen">
+  <div class="login-left">
+    <div class="login-left-content">
+      <div class="login-clock-big" id="login-clock">00:00:00</div>
+      <div class="login-clock-date" id="login-date">Vendredi 20 Mars 2026</div>
+      <div class="login-left-title">GMAO · Rames ZM</div>
+      <div class="login-left-divider"></div>
+      <div class="login-left-sub">Rame automotrice ZM<br>ONCF (EMIC) · Casablanca</div>
+      <div class="login-left-divider"></div>
+      <div class="login-left-meta">CASABLANCA · MAROC · 2026</div>
+    </div>
+  </div>
+  <div class="login-right">
+    <div class="login-box">
+      <div class="login-title">Connexion au système</div>
+      <div class="login-sub">Système de maintenance prédictive<br>Rames automotrices ZM · ONCF (EMIC)</div>
+
+      <!-- Hint box affichant les identifiants autorisés -->
+      <div class="login-hint">
+        <span class="hint-title">▸ Identifiants autorisés</span>
+        <strong>FDALI IHSANE</strong> &nbsp;·&nbsp; <strong>RAHMA ELKETTANI</strong><br>
+        <strong>AZIZ HABBAN</strong> &nbsp;·&nbsp; <strong>IHSSANE KHALID</strong><br>
+        <span style="color:#9ca3af;font-size:10px">Mot de passe : <strong style="color:#ea580c">ONCF2026</strong></span>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Identifiant</label>
+        <input class="form-input" id="login-user" type="text" placeholder="Ex : FDALI IHSANE" autocomplete="off">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Mot de passe</label>
+        <input class="form-input" id="login-pass" type="password" placeholder="••••••••" autocomplete="off">
+      </div>
+      <button class="btn-login" onclick="doLogin()">Se connecter</button>
+      <div class="login-error" id="login-error"></div>
+      <div class="login-footer">PFE 2025-2026 · FDALI Ihsane &amp; ELKETTANI Rahma · FST-BM</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== APP ===================== -->
+<div id="app">
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sidebar-logo">
+      <div class="sidebar-logo-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#f97316" stroke-width="1.5">
+          <path d="M3 17l3-8 3 4 3-6 3 10 3-4"/>
+          <path d="M2 20h20" stroke-width="1"/>
+        </svg>
+      </div>
+      <div>
+        <div class="sidebar-logo-text">GMAO·ZM</div>
+        <div class="sidebar-logo-sub">ONCF · EMIC</div>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">PRINCIPAL</div>
+      <button class="nav-item active" onclick="showPage('dashboard',this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        Tableau de bord
+      </button>
+      <button class="nav-item" onclick="showPage('fleet',this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 17l2-6h12l2 6"/><path d="M4 17h16"/><circle cx="7" cy="19" r="1"/><circle cx="17" cy="19" r="1"/></svg>
+        État des rames
+        <span class="nav-badge" id="badge-critical">10</span>
+      </button>
+      <button class="nav-item" onclick="showPage('history',this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+        Historique pannes
+      </button>
+      <div class="nav-section-label">ANALYSE</div>
+      <button class="nav-item" onclick="showPage('analytics',this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 17l3-8 3 4 3-6 3 10 3-4"/></svg>
+        Analyses &amp; Graphiques
+      </button>
+      <button class="nav-item" onclick="showPage('pareto',this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="12" width="3" height="9"/><rect x="9" y="8" width="3" height="13"/><rect x="15" y="4" width="3" height="17"/></svg>
+        Pareto &amp; Criticité
+      </button>
+      <div class="nav-section-label">GESTION</div>
+      <button class="nav-item" onclick="showPage('add',this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
+        Ajouter incident
+      </button>
+      <button class="nav-item" onclick="showPage('alerts',this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2a7 7 0 017 7v4l2 3H3l2-3V9a7 7 0 017-7z"/><path d="M9 17c0 1.66 1.34 3 3 3s3-1.34 3-3"/></svg>
+        Alertes actives
+        <span class="nav-badge">10</span>
+      </button>
+    </nav>
+    <div class="sidebar-user">
+      <div class="user-avatar" id="user-avatar">--</div>
+      <div>
+        <div class="user-name" id="user-name">--</div>
+        <div class="user-role" id="user-role">--</div>
+      </div>
+      <button class="btn-logout" onclick="doLogout()" title="Déconnexion">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div class="topbar">
+      <div>
+        <div class="topbar-title" id="page-title">Tableau de bord</div>
+        <div class="topbar-sub" id="page-sub">Vue d'ensemble · Rames ZM · ONCF-EMIC</div>
+      </div>
+      <div class="topbar-right">
+        <div class="pulse-dot"></div>
+        <span class="live-label">TEMPS RÉEL</span>
+        <div class="clock" id="clock">--:--:--</div>
+      </div>
+    </div>
+
+    <!-- ===== PAGE: DASHBOARD ===== -->
+    <div class="page active" id="page-dashboard">
+      <div class="kpi-grid">
+        <div class="kpi-card kpi-blue">
+          <div class="kpi-label">TOTAL PANNES</div>
+          <div class="kpi-val" id="kpi-total">966</div>
+          <div class="kpi-sub">2021 – 2026</div>
+          <div class="kpi-trend trend-up">↑ +28 ce mois</div>
+        </div>
+        <div class="kpi-card kpi-red">
+          <div class="kpi-label">RAMES CRITIQUES</div>
+          <div class="kpi-val" style="color:var(--red)" id="kpi-critical">10</div>
+          <div class="kpi-sub">Probabilité &gt;70% à 30j</div>
+          <div class="kpi-trend trend-up">P1 · Priorité max</div>
+        </div>
+        <div class="kpi-card kpi-purple">
+          <div class="kpi-label">MTBF MOYEN PARC</div>
+          <div class="kpi-val" style="color:var(--accent2)">18.5j</div>
+          <div class="kpi-sub">Médiane 11 rames</div>
+          <div class="kpi-trend" style="color:var(--text2)">ZM02: 34j max</div>
+        </div>
+        <div class="kpi-card kpi-green">
+          <div class="kpi-label">COMPOSANT #1</div>
+          <div class="kpi-val" style="font-size:16px;padding-top:6px">Hacheur</div>
+          <div class="kpi-sub">100 pannes · 20.8%</div>
+          <div class="kpi-trend" style="color:var(--text2)">Pareto critique</div>
+        </div>
+      </div>
+      <div class="chart-grid">
+        <div class="chart-card">
+          <div class="chart-title">ÉVOLUTION ANNUELLE DES PANNES <span style="color:var(--text3)">2021–2026</span></div>
+          <div class="chart-wrap"><canvas id="chart-yearly"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title">SAISONNALITÉ MENSUELLE <span style="color:var(--text3)">cumul 2021–2026</span></div>
+          <div class="chart-wrap"><canvas id="chart-monthly"></canvas></div>
+        </div>
+      </div>
+      <div class="chart-grid">
+        <div class="chart-card">
+          <div class="chart-title">PROBABILITÉ DE PANNE À 30J PAR RAME</div>
+          <div class="chart-wrap"><canvas id="chart-prob"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title">RÉPARTITION PAR NATURE DE PANNE</div>
+          <div class="chart-wrap"><canvas id="chart-nature"></canvas></div>
+        </div>
+      </div>
+      <div class="section-header">
+        <span class="section-title">Alertes prioritaires</span>
+        <span class="section-badge" id="alert-count-badge">10 rames en alerte</span>
+      </div>
+      <div class="alert-list" id="dash-alerts"></div>
+    </div>
+
+    <!-- ===== PAGE: FLEET ===== -->
+    <div class="page" id="page-fleet">
+      <div class="section-header">
+        <span class="section-title">État temps réel — Parc ZM</span>
+        <div style="display:flex;gap:8px">
+          <button style="font-size:11px;padding:5px 12px;background:none;border:1px solid var(--border2);color:var(--text2);border-radius:20px;cursor:pointer;font-family:var(--mono)" onclick="filterFleet('all',this)">TOUTES</button>
+          <button style="font-size:11px;padding:5px 12px;background:none;border:1px solid var(--border2);color:var(--text2);border-radius:20px;cursor:pointer;font-family:var(--mono)" onclick="filterFleet('critical',this)">CRITIQUE</button>
+          <button style="font-size:11px;padding:5px 12px;background:none;border:1px solid var(--border2);color:var(--text2);border-radius:20px;cursor:pointer;font-family:var(--mono)" onclick="filterFleet('ok',this)">STABLE</button>
+        </div>
+      </div>
+      <div class="rame-grid" id="fleet-grid"></div>
+    </div>
+
+    <!-- ===== PAGE: HISTORY ===== -->
+    <div class="page" id="page-history">
+      <div class="section-header">
+        <span class="section-title">Historique des pannes</span>
+        <div style="display:flex;gap:8px;align-items:center">
+          <select id="filter-rame-history" class="form-select-app" style="width:120px;padding:6px 10px;font-size:12px" onchange="renderHistory()">
+            <option value="all">Toutes rames</option>
+          </select>
+          <select id="filter-year-history" class="form-select-app" style="width:100px;padding:6px 10px;font-size:12px" onchange="renderHistory()">
+            <option value="all">Toutes années</option>
+            <option value="2026">2026</option>
+            <option value="2025">2025</option>
+            <option value="2024">2024</option>
+            <option value="2023">2023</option>
+            <option value="2022">2022</option>
+            <option value="2021">2021</option>
+          </select>
+        </div>
+      </div>
+      <div class="timeline-list" id="history-list"></div>
+    </div>
+
+    <!-- ===== PAGE: ANALYTICS ===== -->
+    <div class="page" id="page-analytics">
+      <div class="chart-grid">
+        <div class="chart-card" style="grid-column:1/-1">
+          <div class="chart-title">COURBES DE PROBABILITÉ DE DÉFAILLANCE — MODÈLE EXPONENTIEL MTBF</div>
+          <div class="chart-wrap" style="height:260px"><canvas id="chart-weibull"></canvas></div>
+        </div>
+      </div>
+      <div class="chart-grid">
+        <div class="chart-card">
+          <div class="chart-title">PANNES PAR RAME (total cumulé)</div>
+          <div class="chart-wrap"><canvas id="chart-by-rame"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title">MATRICE DE RISQUE — FRÉQUENCE × IMPACT</div>
+          <div style="padding-top:10px" id="risk-matrix-container"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== PAGE: PARETO ===== -->
+    <div class="page" id="page-pareto">
+      <div class="chart-card" style="margin-bottom:20px">
+        <div class="chart-title">ANALYSE PARETO — COMPOSANTS TRACTION DÉFAILLANTS</div>
+        <div class="chart-wrap" style="height:220px"><canvas id="chart-pareto"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-title">TABLEAU DE CRITICITÉ — TOP 10 COMPOSANTS</div>
+        <table class="pareto-table" id="pareto-table"></table>
+      </div>
+    </div>
+
+    <!-- ===== PAGE: ADD INCIDENT ===== -->
+    <div class="page" id="page-add">
+      <div class="incident-form">
+        <div style="margin-bottom:20px">
+          <div class="section-title">Enregistrer un nouvel incident</div>
+          <div style="font-size:12px;color:var(--text2);margin-top:4px">Les données seront intégrées à l'historique et les probabilités recalculées automatiquement</div>
+        </div>
+        <div class="form-row">
+          <div class="form-group-app">
+            <label class="form-label-app">DATE DE L'INCIDENT</label>
+            <input type="date" class="form-input-app" id="inc-date">
+          </div>
+          <div class="form-group-app">
+            <label class="form-label-app">RAME</label>
+            <select class="form-select-app" id="inc-rame">
+              <option value="">-- Sélectionner --</option>
+              <option>ZM02</option><option>ZM03</option><option>ZM04</option>
+              <option>ZM05</option><option>ZM06</option><option>ZM08</option>
+              <option>ZM11</option><option>ZM13</option><option>ZM14</option>
+              <option>ZM15</option><option>ZM16</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group-app">
+            <label class="form-label-app">TYPE D'INCIDENT</label>
+            <select class="form-select-app" id="inc-type">
+              <option value="">-- Sélectionner --</option>
+              <option>Traction</option>
+              <option>Matériel</option>
+              <option>Pneumatique et Frein</option>
+              <option>Électrique</option>
+              <option>Mécanique</option>
+              <option>Autre</option>
+            </select>
+          </div>
+          <div class="form-group-app">
+            <label class="form-label-app">COMPOSANT / ORGANE</label>
+            <select class="form-select-app" id="inc-composant">
+              <option value="">-- Sélectionner --</option>
+              <option>Hacheur</option>
+              <option>Chaîne de traction</option>
+              <option>Disjonction</option>
+              <option>Appareillage BMT</option>
+              <option>Appareillage HT</option>
+              <option>Compresseur</option>
+              <option>CVS SEIRA</option>
+              <option>Pantographe</option>
+              <option>Portes d'accès</option>
+              <option>Pneumatique / Frein</option>
+              <option>Relais thermique</option>
+              <option>Microcontact</option>
+              <option>Thyristors</option>
+              <option>Autre</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group-app">
+            <label class="form-label-app">LIEU</label>
+            <select class="form-select-app" id="inc-lieu">
+              <option>Casa Port</option><option>Casa Voyageurs</option>
+              <option>Bouskoura</option><option>Aéroport Mohammed V</option>
+              <option>El Jadida</option><option>Roches Noires</option>
+              <option>Nouasser</option><option>Mers Sultan</option>
+              <option>L'Oasis</option><option>En cours de route</option>
+            </select>
+          </div>
+          <div class="form-group-app">
+            <label class="form-label-app">RETARD ENGENDRÉ (MIN)</label>
+            <input type="number" class="form-input-app" id="inc-retard" placeholder="0" min="0">
+          </div>
+        </div>
+        <div class="form-group-app">
+          <label class="form-label-app">GRAVITÉ</label>
+          <select class="form-select-app" id="inc-gravite" style="width:200px">
+            <option value="critique">Critique (&gt;30 min)</option>
+            <option value="majeur">Majeur (15–30 min)</option>
+            <option value="mineur">Mineur (&lt;15 min)</option>
+          </select>
+        </div>
+        <div class="form-group-app">
+          <label class="form-label-app">DESCRIPTION / SIGNALEMENT</label>
+          <textarea class="form-textarea" id="inc-desc" placeholder="Décrire le symptôme, l'anomalie constatée et l'intervention effectuée..."></textarea>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;margin-top:6px">
+          <button class="btn-submit" onclick="addIncident()">Enregistrer l'incident</button>
+          <button class="btn-cancel" onclick="clearForm()">Effacer</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== PAGE: ALERTS ===== -->
+    <div class="page" id="page-alerts">
+      <div class="section-header">
+        <span class="section-title">Alertes actives — Maintenance prédictive</span>
+        <span class="section-badge">Mise à jour : 20/03/2026</span>
+      </div>
+      <div id="alerts-full-list"></div>
+    </div>
+
+  </div><!-- end .main -->
+</div><!-- end #app -->
+
+<!-- Detail Panel -->
+<div class="detail-wrap" id="detail-panel">
+  <div class="detail-header">
+    <div>
+      <div class="detail-rame-name" id="dp-name">ZM08</div>
+      <div style="font-size:11px;color:var(--text2);font-family:var(--mono);margin-top:2px" id="dp-status"></div>
+    </div>
+    <button class="btn-close" onclick="closeDetail()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M18 6L6 18M6 6l12 12"/></svg>
+    </button>
+  </div>
+  <div class="detail-body">
+    <div class="detail-section">
+      <div class="detail-section-title">INDICATEURS DE FIABILITÉ</div>
+      <div class="stat-list" id="dp-stats"></div>
+    </div>
+    <div class="detail-section">
+      <div class="detail-section-title">PROBABILITÉ DE DÉFAILLANCE</div>
+      <div class="prob-bars-detail" id="dp-probs"></div>
+    </div>
+    <div class="detail-section">
+      <div class="detail-section-title">ACTION RECOMMANDÉE</div>
+      <div id="dp-action"></div>
+    </div>
+    <div class="detail-section">
+      <div class="detail-section-title">HISTORIQUE RÉCENT</div>
+      <div class="history-list" id="dp-history"></div>
+    </div>
+    <div class="detail-section">
+      <div class="detail-section-title">COURBE DE PROBABILITÉ</div>
+      <div style="height:160px"><canvas id="dp-chart"></canvas></div>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="success-toast" id="toast">
+  <div class="toast-dot"></div>
+  <div id="toast-msg">Incident enregistré — données mises à jour</div>
+</div>
+
+<script>
+/* ============================================================
+   USERS — 4 identifiants officiels + mot de passe unique
+   Comparaison insensible à la casse et aux espaces en trop
+   ============================================================ */
+const USERS = [
+  {
+    login: 'FDALI IHSANE',
+    initials: 'FI',
+    role: 'INGÉNIEURE MAINTENANCE'
+  },
+  {
+    login: 'RAHMA ELKETTANI',
+    initials: 'RE',
+    role: 'INGÉNIEURE MAINTENANCE'
+  },
+  {
+    login: 'AZIZ HABBAN',
+    initials: 'AH',
+    role: 'ENCADRANT INDUSTRIEL'
+  },
+  {
+    login: 'IHSSANE KHALID',
+    initials: 'IK',
+    role: 'ENCADRANT INDUSTRIEL'
+  },
+];
+
+const MASTER_PASSWORD = 'ONCF2026';
+
+let currentUser = null;
+let dpChart = null;
+
+/* =================== DATA =================== */
+const RAMES_BASE = [
+  {id:'ZM02',pannes:55,mtbf:34.0,lastPanne:'2026-01-16',retard:64.2,score:35.3,prio:'P2',composant:'Thyristors / Transducteur',action:'Vérification modules thyristors',urgence:'surveillance'},
+  {id:'ZM03',pannes:76,mtbf:23.4,lastPanne:'2025-11-11',retard:26.5,score:20.1,prio:'P1',composant:'Relais Q30 prototype',action:'Test relais Q30 + vérification alimentation',urgence:'planifié'},
+  {id:'ZM04',pannes:93,mtbf:19.9,lastPanne:'2026-01-10',retard:47.9,score:44.6,prio:'P1',composant:'Microcontact boîtier levier',action:'Remplacement microcontact + test',urgence:'<1 mois'},
+  {id:'ZM05',pannes:83,mtbf:22.3,lastPanne:'2026-01-17',retard:19.8,score:16.4,prio:'P1',composant:'Chaîne traction',action:'Diagnostic complet chaîne traction',urgence:'<1 mois'},
+  {id:'ZM06',pannes:96,mtbf:16.0,lastPanne:'2026-01-31',retard:135.5,score:96.0,prio:'P1',composant:'Hacheur',action:'Inspection hacheur + remplacement module',urgence:'immédiat'},
+  {id:'ZM08',pannes:100,mtbf:18.1,lastPanne:'2026-01-13',retard:104.7,score:100.0,prio:'P1',composant:'Hacheur / Compresseur',action:'Révision complète chaîne traction',urgence:'<1 mois'},
+  {id:'ZM11',pannes:100,mtbf:18.5,lastPanne:'2026-01-08',retard:66.4,score:66.4,prio:'P1',composant:'CVS SEIRA / Hacheur',action:'Test isolation + vérification masse câble MT1',urgence:'<1 mois'},
+  {id:'ZM13',pannes:100,mtbf:16.6,lastPanne:'2025-08-02',retard:45.3,score:45.3,prio:'P1',composant:'Relais thermique / GPTA',action:'Inspection préventive complète',urgence:'planifié'},
+  {id:'ZM14',pannes:45,mtbf:13.1,lastPanne:'2026-01-09',retard:31.0,score:14.0,prio:'P1',composant:'Appareillage BMT',action:'Remplacement appareillage préventif',urgence:'immédiat'},
+  {id:'ZM15',pannes:97,mtbf:18.7,lastPanne:'2025-12-04',retard:19.8,score:19.2,prio:'P1',composant:'Pneumatique / Frein',action:'Vérification circuit frein + détendeur CG',urgence:'planifié'},
+  {id:'ZM16',pannes:90,mtbf:16.4,lastPanne:'2025-02-16',retard:21.7,score:19.5,prio:'P1',composant:'Ventilation hacheur',action:'Révision système ventilation hacheur HA01',urgence:'planifié'},
+];
+let RAMES = JSON.parse(JSON.stringify(RAMES_BASE));
+
+const YEARLY = [{y:'2021',v:140},{y:'2022',v:83},{y:'2023',v:166},{y:'2024',v:280},{y:'2025',v:252},{y:'2026',v:14}];
+const MONTHLY_BASE = [96,79,70,84,84,64,71,90,77,85,82,53];
+let MONTHLY = [...MONTHLY_BASE];
+const MOIS = ['Jan','Fév','Mar','Avr','Mai','Jun','Jul','Aoû','Sep','Oct','Nov','Déc'];
+const PARETO_DATA = [
+  {name:'Hacheur',v:100,pct:20.8,cum:20.8},
+  {name:'Chaîne traction',v:88,pct:18.3,cum:39.1},
+  {name:'Disjonction',v:46,pct:9.6,cum:48.7},
+  {name:'Appareillage BMT',v:29,pct:6.0,cum:54.7},
+  {name:'Appareillage HT',v:29,pct:6.0,cum:60.7},
+  {name:'Compresseur',v:24,pct:5.0,cum:65.7},
+  {name:'CVS SEIRA',v:20,pct:4.2,cum:69.9},
+  {name:'Défaut traction',v:15,pct:3.1,cum:73.0},
+  {name:'Hors PM',v:13,pct:2.7,cum:75.7},
+  {name:'Impuissance',v:10,pct:2.1,cum:77.8},
+];
+let paretoData = JSON.parse(JSON.stringify(PARETO_DATA));
+
+let INCIDENTS = [
+  {date:'2026-01-31',rame:'ZM06',type:'Traction',composant:'Hacheur',lieu:'Bouskoura',retard:48,gravite:'critique',desc:'Disjonction et isolement hacheur. Remplacement module thyristor principal.'},
+  {date:'2026-01-16',rame:'ZM02',type:'Traction',composant:'Thyristors',lieu:'Casa Port',retard:14,gravite:'mineur',desc:'Défaut de traction — remplacement transducteur de courant.'},
+  {date:'2026-01-13',rame:'ZM08',type:'Traction',composant:'Compresseur',lieu:'El Jadida',retard:48,gravite:'critique',desc:'Avarie relais thermique KMCP GPTA — ZM08 partie avec retard.'},
+  {date:'2026-01-10',rame:'ZM04',type:'Traction',composant:'Microcontact',lieu:'Tnine Chtouka',retard:19,gravite:'majeur',desc:'Disjonction 2 hacheurs — avarie microcontact boîtier levier ZMC.'},
+  {date:'2026-01-09',rame:'ZM14',type:'Traction',composant:'Appareillage BMT',lieu:'Casa Port',retard:35,gravite:'critique',desc:'Pannes fréquentes appareillage — intervention préventive en cours.'},
+  {date:'2026-01-08',rame:'ZM11',type:'Traction',composant:'CVS SEIRA',lieu:'Roches Noires',retard:22,gravite:'majeur',desc:'Masse câble MT1 suite infiltration eau. Test isolation effectué.'},
+  {date:'2026-01-07',rame:'ZM02',type:'Traction',composant:'Appareillage BMT',lieu:'Bouskoura',retard:10,gravite:'mineur',desc:'Défaut traction — remplacement capteur patinage.'},
+  {date:'2025-12-04',rame:'ZM15',type:'Matériel',composant:'Pneumatique / Frein',lieu:'Casa Port',retard:24,gravite:'majeur',desc:'Blocage bogie — instabilité CG, remplacement détendeur CG ZMC.'},
+  {date:'2025-11-11',rame:'ZM03',type:'Traction',composant:'Relais Q30',lieu:'Bouskoura',retard:11,gravite:'mineur',desc:'Avarie relais Q30 prototype — isolement hacheur n°2.'},
+  {date:'2025-08-02',rame:'ZM13',type:'Traction',composant:'Relais thermique',lieu:'El Jadida',retard:30,gravite:'critique',desc:'Avarie relais thermique KMCP. Révision préventive programmée.'},
+  {date:'2025-02-16',rame:'ZM16',type:'Traction',composant:'Ventilation hacheur',lieu:'Nouasser',retard:18,gravite:'majeur',desc:'Relais temporisé ventilation HA01 défaillant. Remplacement effectué.'},
+  {date:'2025-01-02',rame:'ZM15',type:'Traction',composant:'Pneumatique / Frein',lieu:'Bouskoura',retard:34,gravite:'critique',desc:'Instabilité CG — fonctionnement anormal circuit frein.'},
+  {date:'2025-01-01',rame:'ZM03',type:'Matériel',composant:'Portes d\'accès',lieu:'Casa Port',retard:9,gravite:'mineur',desc:'Défaut autorisation ouverture portes. RAS après vérification.'},
+];
+
+/* =================== UTILS =================== */
+function calcP(mtbf,T){return +(1-Math.exp(-T/mtbf)).toFixed(3)*100}
+function probColor(p){return p>=80?'var(--red)':p>=65?'var(--orange)':'var(--green)'}
+function fillClass(p){return p>=80?'fill-r':p>=65?'fill-o':'fill-g'}
+function statusClass(p){return p>=80?'status-critical':p>=65?'status-warning':'status-ok'}
+function badgeClass(p){return p>=80?'badge-critical':p>=65?'badge-warning':'badge-ok'}
+function badgeTxt(p){return p>=80?'CRITIQUE':p>=65?'ALERTE':'STABLE'}
+function urgColor(u){return u==='immédiat'?'var(--red)':u==='<1 mois'?'var(--orange)':u==='planifié'?'var(--accent)':'var(--text2)'}
+function daysSince(dateStr){
+  const d=new Date(dateStr),now=new Date('2026-03-20');
+  return Math.round((now-d)/(1000*60*60*24));
+}
+function formatDate(d){return new Date(d).toLocaleDateString('fr-FR',{day:'2-digit',month:'short',year:'numeric'})}
+function getP30(r){return +calcP(r.mtbf,30).toFixed(1)}
+
+/* =================== CLOCK =================== */
+function updateClock(){
+  const n=new Date();
+  const ts=n.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  const c=document.getElementById('clock');if(c)c.textContent=ts;
+  const lc=document.getElementById('login-clock');if(lc)lc.textContent=ts;
+  const ld=document.getElementById('login-date');
+  if(ld)ld.textContent=n.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+}
+setInterval(updateClock,1000);updateClock();
+
+/* =================== LOGIN =================== */
+function doLogin(){
+  const inputUser = document.getElementById('login-user').value.trim();
+  const inputPass = document.getElementById('login-pass').value.trim();
+  const errEl     = document.getElementById('login-error');
+  errEl.textContent = '';
+
+  if(!inputUser){ errEl.textContent = 'Veuillez entrer votre identifiant.'; return; }
+  if(!inputPass){ errEl.textContent = 'Veuillez entrer le mot de passe.'; return; }
+
+  // Comparaison insensible à la casse
+  const found = USERS.find(u => u.login.toUpperCase() === inputUser.toUpperCase());
+
+  if(!found){
+    errEl.textContent = 'Identifiant non reconnu. Vérifiez votre saisie.';
+    return;
+  }
+  if(inputPass !== MASTER_PASSWORD){
+    errEl.textContent = 'Mot de passe incorrect.';
+    return;
+  }
+
+  // Connexion réussie
+  currentUser = found;
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('app').classList.add('visible');
+
+  // Mise à jour de l'interface utilisateur
+  document.getElementById('user-avatar').textContent = found.initials;
+  document.getElementById('user-name').textContent   = found.login.toUpperCase();
+  document.getElementById('user-role').textContent   = found.role;
+
+  initApp();
+}
+
+// Connexion via touche Entrée
+document.getElementById('login-user').addEventListener('keydown', e => { if(e.key==='Enter') document.getElementById('login-pass').focus(); });
+document.getElementById('login-pass').addEventListener('keydown', e => { if(e.key==='Enter') doLogin(); });
+
+function doLogout(){
+  document.getElementById('app').classList.remove('visible');
+  document.getElementById('login-screen').style.display = 'flex';
+  document.getElementById('login-user').value = '';
+  document.getElementById('login-pass').value = '';
+  document.getElementById('login-error').textContent = '';
+  currentUser = null;
+  destroyCharts();
+}
+
+/* =================== NAVIGATION =================== */
+const PAGE_TITLES={
+  dashboard:['Tableau de bord','Vue d\'ensemble · Rames ZM · ONCF-EMIC'],
+  fleet:['État des rames','Surveillance temps réel · 11 rames ZM'],
+  history:['Historique des pannes','Journal complet 2021–2026'],
+  analytics:['Analyses & Graphiques','Modèle prédictif · MTBF · Courbes de défaillance'],
+  pareto:['Pareto & Criticité','Analyse des composants défaillants'],
+  add:['Ajouter un incident','Enregistrement et mise à jour temps réel'],
+  alerts:['Alertes actives','Plan d\'action maintenance prédictive'],
+};
+function showPage(name,btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(b=>b.classList.remove('active'));
+  if(btn)btn.classList.add('active');
+  const [t,s]=PAGE_TITLES[name]||['',''];
+  document.getElementById('page-title').textContent=t;
+  document.getElementById('page-sub').textContent=s;
+  if(name==='analytics')setTimeout(initAnalyticsCharts,100);
+  if(name==='pareto')setTimeout(initParetoCharts,100);
+  if(name==='fleet')renderFleet('all');
+  if(name==='history')renderHistory();
+  if(name==='alerts')renderAlerts();
+  if(name==='add'){
+    document.getElementById('inc-date').value='2026-03-20';
+  }
+}
+
+/* =================== CHARTS =================== */
+Chart.defaults.color='#6b7280';
+Chart.defaults.borderColor='rgba(0,0,0,0.06)';
+Chart.defaults.font.family='IBM Plex Mono';
+Chart.defaults.font.size=11;
+
+let charts={};
+function destroyCharts(){
+  Object.values(charts).forEach(c=>{try{c.destroy()}catch(e){}});
+  charts={};
+  if(dpChart){try{dpChart.destroy()}catch(e){}}
+  dpChart=null;
+}
+
+function initApp(){
+  populateHistoryFilters();
+  setTimeout(()=>{
+    initDashCharts();
+    renderDashAlerts();
+    renderFleet('all');
+    renderHistory();
+    renderAlerts();
+    renderRiskMatrix();
+  },100);
+  document.getElementById('inc-date').value='2026-03-20';
+}
+
+function initDashCharts(){
+  destroyCharts();
+  // Yearly
+  const yCtx=document.getElementById('chart-yearly');
+  if(!yCtx)return;
+  charts.yearly=new Chart(yCtx,{
+    type:'bar',
+    data:{
+      labels:YEARLY.map(d=>d.y),
+      datasets:[{
+        data:YEARLY.map(d=>d.v),
+        backgroundColor:YEARLY.map(d=>d.y==='2024'?'rgba(220,38,38,0.6)':d.y==='2026'?'rgba(249,115,22,0.5)':'rgba(249,115,22,0.3)'),
+        borderColor:YEARLY.map(d=>d.y==='2024'?'#dc2626':d.y==='2026'?'#f97316':'#ea580c'),
+        borderWidth:1,borderRadius:4,
+      }]
+    },
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{grid:{color:'rgba(0,0,0,0.05)'}},x:{grid:{display:false}}}}
+  });
+  // Monthly
+  const mCtx=document.getElementById('chart-monthly');
+  if(!mCtx)return;
+  charts.monthly=new Chart(mCtx,{
+    type:'line',
+    data:{
+      labels:MOIS,
+      datasets:[{
+        data:MONTHLY,
+        borderColor:'rgba(249,115,22,0.8)',backgroundColor:'rgba(249,115,22,0.06)',
+        borderWidth:2,pointRadius:3,pointBackgroundColor:'var(--accent)',tension:0.4,fill:true,
+      }]
+    },
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{grid:{color:'rgba(0,0,0,0.05)'}},x:{grid:{display:false}}}}
+  });
+  // Prob 30j
+  const pCtx=document.getElementById('chart-prob');
+  if(!pCtx)return;
+  const probs=RAMES.map(r=>getP30(r));
+  charts.prob=new Chart(pCtx,{
+    type:'bar',
+    data:{
+      labels:RAMES.map(r=>r.id),
+      datasets:[{
+        data:probs,
+        backgroundColor:probs.map(p=>p>=80?'rgba(255,68,68,0.6)':p>=65?'rgba(255,145,0,0.5)':'rgba(0,230,118,0.4)'),
+        borderColor:probs.map(p=>p>=80?'var(--red)':p>=65?'var(--orange)':'var(--green)'),
+        borderWidth:1,borderRadius:4,
+      }]
+    },
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{max:100,grid:{color:'rgba(0,0,0,0.05)'},ticks:{callback:v=>v+'%'}},x:{grid:{display:false}}}}
+  });
+  // Nature
+  const nCtx=document.getElementById('chart-nature');
+  if(!nCtx)return;
+  charts.nature=new Chart(nCtx,{
+    type:'doughnut',
+    data:{
+      labels:['Traction','Matériel','Indéterminé','Confort'],
+      datasets:[{data:[471,375,41,5],backgroundColor:['rgba(255,68,68,0.7)','rgba(0,212,255,0.7)','rgba(255,145,0,0.7)','rgba(124,92,252,0.5)'],borderWidth:0}]
+    },
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'right',labels:{color:'#6b7280',boxWidth:10,padding:10}}}}
+  });
+}
+
+function initAnalyticsCharts(){
+  const wCtx=document.getElementById('chart-weibull');
+  if(wCtx&&!charts.weibull){
+    const ts=[0,5,10,15,20,25,30,40,50,60,75,90,120];
+    const selectedRames=['ZM06','ZM08','ZM11','ZM14','ZM02'];
+    const colors=['rgba(220,38,38,0.9)','rgba(217,119,6,0.9)','rgba(249,115,22,0.9)','rgba(234,88,12,0.9)','rgba(22,163,74,0.9)'];
+    charts.weibull=new Chart(wCtx,{
+      type:'line',
+      data:{
+        labels:ts,
+        datasets:selectedRames.map((id,i)=>{
+          const r=RAMES.find(x=>x.id===id);
+          return{
+            label:id+' (MTBF='+r.mtbf+'j)',
+            data:ts.map(t=>+(calcP(r.mtbf,t)).toFixed(1)),
+            borderColor:colors[i],backgroundColor:'transparent',
+            borderWidth:2,pointRadius:2,tension:0.4,
+          };
+        })
+      },
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#6b7280',boxWidth:10}}},scales:{y:{max:100,grid:{color:'rgba(0,0,0,0.05)'},ticks:{callback:v=>v+'%'}},x:{title:{display:true,text:'Jours depuis dernière panne',color:'#8892a4'},grid:{color:'rgba(0,0,0,0.05)'}}}}
+    });
+  }
+  const rCtx=document.getElementById('chart-by-rame');
+  if(rCtx&&!charts.byRame){
+    charts.byRame=new Chart(rCtx,{
+      type:'bar',
+      data:{
+        labels:RAMES.map(r=>r.id),
+        datasets:[{
+          data:RAMES.map(r=>r.pannes),
+          backgroundColor:'rgba(249,115,22,0.4)',borderColor:'#f97316',borderWidth:1,borderRadius:4,
+        }]
+      },
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{grid:{color:'rgba(0,0,0,0.05)'}},x:{grid:{display:false}}}}
+    });
+  }
+}
+
+function initParetoCharts(){
+  const pCtx=document.getElementById('chart-pareto');
+  if(pCtx&&!charts.pareto){
+    charts.pareto=new Chart(pCtx,{
+      type:'bar',
+      data:{
+        labels:paretoData.map(d=>d.name),
+        datasets:[
+          {type:'bar',data:paretoData.map(d=>d.v),backgroundColor:paretoData.map((d,i)=>i<3?'rgba(255,68,68,0.6)':i<6?'rgba(255,145,0,0.5)':'rgba(124,92,252,0.4)'),borderRadius:4,yAxisID:'y',label:'Pannes'},
+          {type:'line',data:paretoData.map(d=>d.cum),borderColor:'rgba(0,212,255,0.8)',borderWidth:2,pointRadius:3,tension:0.4,yAxisID:'y2',label:'% Cumulé',backgroundColor:'transparent'},
+        ]
+      },
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#6b7280',boxWidth:10}}},scales:{y:{grid:{color:'rgba(0,0,0,0.05)'}},y2:{position:'right',max:100,ticks:{callback:v=>v+'%'},grid:{display:false}},x:{grid:{display:false}}}}
+    });
+  }
+  const tbl=document.getElementById('pareto-table');
+  if(tbl){
+    tbl.innerHTML=`<thead><tr><th>#</th><th>Composant</th><th>Pannes</th><th>% Total</th><th>% Cumulé</th><th style="width:120px">Fréquence</th><th>Criticité</th></tr></thead>
+    <tbody>${paretoData.map((d,i)=>{
+      const critCls=d.cum<=50?'tag-red':d.cum<=80?'tag-orange':'tag-gray';
+      const critTxt=d.cum<=50?'CRITIQUE':d.cum<=80?'MAJEUR':'MODÉRÉ';
+      const fillCls=d.cum<=50?'fill-r':d.cum<=80?'fill-o':'fill-g';
+      return`<tr>
+        <td style="color:var(--text3);font-family:var(--mono)">${i+1}</td>
+        <td style="font-weight:500">${d.name}</td>
+        <td style="font-family:var(--mono);color:var(--accent)">${d.v}</td>
+        <td style="font-family:var(--mono)">${d.pct}%</td>
+        <td style="font-family:var(--mono)">${d.cum}%</td>
+        <td><div class="pareto-mini-bar"><div class="pareto-mini-fill ${fillCls}" style="width:${Math.round(d.v)}%"></div></div></td>
+        <td><span class="tl-tag ${critCls}">${critTxt}</span></td>
+      </tr>`;
+    }).join('')}</tbody>`;
+  }
+}
+
+function renderRiskMatrix(){
+  const wrap=document.getElementById('risk-matrix-container');
+  if(!wrap)return;
+  const matrix=[
+    ['','','ZM04','ZM11,ZM08','ZM06,ZM13'],
+    ['','','','ZM15,ZM16','ZM05'],
+    ['','','ZM14','','ZM03'],
+    ['','','','ZM02',''],
+    ['','','','',''],
+  ];
+  let html='<div style="display:flex;gap:6px;padding-left:50px;margin-bottom:4px">'+['1','2','3','4','5'].map(l=>`<div style="flex:1;text-align:center;font-size:9px;color:var(--text3);font-family:var(--mono)">${l}</div>`).join('')+'</div>';
+  matrix.forEach((row,ri)=>{
+    html+=`<div style="display:flex;gap:6px;margin-bottom:4px;align-items:center">
+      <div style="width:44px;text-align:right;font-size:9px;color:var(--text3);font-family:var(--mono);flex-shrink:0">${5-ri}</div>`;
+    row.forEach((cell,ci)=>{
+      const score=(ci+1)+(5-ri);
+      const cls=score>=8?'rc-high':score>=6?'rc-med':'rc-low';
+      html+=`<div class="risk-cell ${cls}" style="flex:1;min-width:0;font-size:9px;overflow:hidden;text-align:center;padding:2px">${cell}</div>`;
+    });
+    html+='</div>';
+  });
+  html+='<div style="font-size:9px;color:var(--text3);font-family:var(--mono);margin-top:6px;text-align:center">← Fréquence →</div>';
+  wrap.innerHTML=html;
+}
+
+/* =================== FLEET =================== */
+function renderFleet(filter){
+  const grid=document.getElementById('fleet-grid');
+  if(!grid)return;
+  const data=filter==='critical'?RAMES.filter(r=>getP30(r)>=70):filter==='ok'?RAMES.filter(r=>getP30(r)<70):RAMES;
+  grid.innerHTML=data.map(r=>{
+    const p=getP30(r);
+    return`<div class="rame-card ${statusClass(p)}" onclick="openDetail('${r.id}')">
+      <div class="rame-header">
+        <span class="rame-id">${r.id}</span>
+        <span class="status-badge ${badgeClass(p)}">${badgeTxt(p)}</span>
+      </div>
+      <div class="prob-row">
+        <div class="prob-label-row"><span>P(30j)</span><span style="color:${probColor(p)};font-weight:500">${p}%</span></div>
+        <div class="prob-bar"><div class="prob-fill ${fillClass(p)}" style="width:${p}%"></div></div>
+      </div>
+      <div class="rame-meta-row">
+        <span>MTBF: ${r.mtbf}j</span>
+        <span>${r.pannes} pannes</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function filterFleet(f,btn){
+  document.querySelectorAll('#page-fleet button').forEach(b=>{b.style.background='none';b.style.color='var(--text2)';b.style.borderColor='var(--border2)'});
+  btn.style.background='rgba(249,115,22,0.1)';btn.style.color='var(--accent)';btn.style.borderColor='rgba(249,115,22,0.3)';
+  renderFleet(f);
+}
+
+/* =================== DETAIL PANEL =================== */
+function openDetail(rameId){
+  const r=RAMES.find(x=>x.id===rameId);
+  if(!r)return;
+  const p30=getP30(r);
+  const p60=+calcP(r.mtbf,60).toFixed(1);
+  const p90=+calcP(r.mtbf,90).toFixed(1);
+  const ds=daysSince(r.lastPanne);
+
+  document.getElementById('dp-name').textContent=r.id;
+  document.getElementById('dp-status').textContent=r.composant+' · '+badgeTxt(p30);
+
+  document.getElementById('dp-stats').innerHTML=[
+    ['Total pannes 2021–26',r.pannes,''],
+    ['MTBF',r.mtbf+' jours',''],
+    ['Dernière panne',formatDate(r.lastPanne),''],
+    ['Jours depuis panne',ds+' j',ds>r.mtbf?'danger':ds>r.mtbf*0.7?'warning':'ok'],
+    ['Retard moyen',r.retard+' min',''],
+    ['Score criticité',r.score,''],
+  ].map(([k,v,cls])=>`<div class="stat-row"><span class="stat-key">${k}</span><span class="stat-val ${cls}">${v}</span></div>`).join('');
+
+  document.getElementById('dp-probs').innerHTML=[
+    {l:'30 jours',v:p30},{l:'60 jours',v:p60},{l:'90 jours',v:p90}
+  ].map(({l,v})=>`<div class="pbd-row">
+    <span class="pbd-label">${l}</span>
+    <div class="pbd-bar"><div class="pbd-fill ${fillClass(v)}" style="width:${v}%"></div></div>
+    <span class="pbd-val" style="color:${probColor(v)}">${v}%</span>
+  </div>`).join('');
+
+  document.getElementById('dp-action').innerHTML=`
+    <div style="background:#f9fafb;border:1px solid #e5e7eb;border-radius:var(--radius2);padding:12px">
+      <div style="font-size:12px;color:var(--text);font-weight:500;margin-bottom:4px">${r.action}</div>
+      <div style="font-size:11px;color:var(--text2)">Urgence : <span style="color:${urgColor(r.urgence)};font-family:var(--mono)">${r.urgence}</span></div>
+    </div>`;
+
+  const hist=INCIDENTS.filter(i=>i.rame===rameId).slice(-5).reverse();
+  document.getElementById('dp-history').innerHTML=hist.map(i=>`
+    <div class="history-item">
+      <div class="hi-date">${formatDate(i.date)}</div>
+      <div class="hi-type">${i.composant}</div>
+      <div class="hi-comp">${i.lieu} · ${i.retard} min retard</div>
+      <span class="hi-badge ${i.gravite==='critique'?'tag-red':i.gravite==='majeur'?'tag-orange':'tag-gray'}">${i.gravite.toUpperCase()}</span>
+    </div>`).join('')||'<div style="font-size:12px;color:var(--text3)">Aucun historique récent</div>';
+
+  const dpc=document.getElementById('dp-chart');
+  if(dpChart){dpChart.destroy();dpChart=null;}
+  const ts=[0,10,20,30,45,60,90];
+  dpChart=new Chart(dpc,{
+    type:'line',
+    data:{
+      labels:ts.map(t=>t+'j'),
+      datasets:[{
+        data:ts.map(t=>+calcP(r.mtbf,t).toFixed(1)),
+        borderColor:p30>=80?'rgba(220,38,38,0.9)':p30>=65?'rgba(217,119,6,0.9)':'rgba(249,115,22,0.9)',
+        backgroundColor:'rgba(0,0,0,0)',borderWidth:2,pointRadius:2,tension:0.4,fill:false,
+      }]
+    },
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{max:100,grid:{color:'rgba(0,0,0,0.05)'},ticks:{callback:v=>v+'%',font:{size:10}}},x:{grid:{display:false},ticks:{font:{size:10}}}}}
+  });
+
+  document.getElementById('detail-panel').classList.add('open');
+}
+function closeDetail(){document.getElementById('detail-panel').classList.remove('open');}
+
+/* =================== HISTORY =================== */
+function populateHistoryFilters(){
+  const sel=document.getElementById('filter-rame-history');
+  if(!sel)return;
+  RAMES.forEach(r=>{
+    const opt=document.createElement('option');
+    opt.value=r.id;opt.textContent=r.id;
+    sel.appendChild(opt);
+  });
+}
+function renderHistory(){
+  const filterRame=document.getElementById('filter-rame-history')?.value||'all';
+  const filterYear=document.getElementById('filter-year-history')?.value||'all';
+  let data=[...INCIDENTS].sort((a,b)=>b.date.localeCompare(a.date));
+  if(filterRame!=='all')data=data.filter(i=>i.rame===filterRame);
+  if(filterYear!=='all')data=data.filter(i=>i.date.startsWith(filterYear));
+  const list=document.getElementById('history-list');
+  if(!list)return;
+  list.innerHTML=data.map(i=>{
+    const cls=i.gravite==='critique'?'d-red':i.gravite==='majeur'?'d-orange':'d-blue';
+    const tagCls=i.gravite==='critique'?'tag-red':i.gravite==='majeur'?'tag-orange':'tag-blue';
+    return`<div class="tl-item">
+      <div class="tl-dot ${cls}"></div>
+      <div class="tl-date">${formatDate(i.date)}</div>
+      <div class="tl-content">
+        <div class="tl-title">${i.rame} — ${i.composant}</div>
+        <div class="tl-sub">${i.desc}</div>
+        <div class="tl-tags">
+          <span class="tl-tag ${tagCls}">${i.gravite.toUpperCase()}</span>
+          <span class="tl-tag tag-gray">${i.type}</span>
+          <span class="tl-tag tag-gray">${i.lieu}</span>
+          <span class="tl-tag tag-gray">${i.retard} min</span>
+          ${i._new?'<span class="tl-tag" style="background:rgba(249,115,22,0.1);color:var(--accent);border:0.5px solid rgba(249,115,22,0.2)">NOUVEAU</span>':''}
+        </div>
+      </div>
+    </div>`;
+  }).join('')||'<div style="color:var(--text3);font-size:13px;padding:20px 0">Aucun incident trouvé.</div>';
+}
+
+/* =================== ALERTS =================== */
+function renderDashAlerts(){
+  const list=document.getElementById('dash-alerts');
+  if(!list)return;
+  const top=RAMES.filter(r=>getP30(r)>=75).sort((a,b)=>getP30(b)-getP30(a)).slice(0,5);
+  list.innerHTML=top.map(r=>{
+    const p=getP30(r);
+    const cls=p>=80?'al-red':'al-orange';
+    const icls=p>=80?'ai-red':'ai-orange';
+    return`<div class="alert-item ${cls}">
+      <div class="alert-icon ${icls}">${p>=80?'!':'~'}</div>
+      <div class="alert-body">
+        <div class="alert-title">${r.id} — ${r.composant} · P(30j) = ${p}%</div>
+        <div class="alert-desc">${r.action} · MTBF: ${r.mtbf}j · Urgence: <strong style="color:${urgColor(r.urgence)}">${r.urgence}</strong></div>
+        <div class="alert-date">Dernière panne : ${formatDate(r.lastPanne)} (${daysSince(r.lastPanne)}j)</div>
+      </div>
+    </div>`;
+  }).join('');
+  document.getElementById('alert-count-badge').textContent=RAMES.filter(r=>getP30(r)>=70).length+' rames en alerte';
+}
+function renderAlerts(){
+  const list=document.getElementById('alerts-full-list');
+  if(!list)return;
+  const sorted=[...RAMES].sort((a,b)=>getP30(b)-getP30(a));
+  list.innerHTML=sorted.map(r=>{
+    const p=getP30(r);
+    const cls=p>=80?'al-red':p>=65?'al-orange':'al-blue';
+    const icls=p>=80?'ai-red':p>=65?'ai-orange':'ai-blue';
+    return`<div class="alert-item ${cls}" style="margin-bottom:10px">
+      <div class="alert-icon ${icls}">${p>=80?'!':p>=65?'~':'i'}</div>
+      <div class="alert-body">
+        <div class="alert-title">${r.id} · P(30j) = ${p}% · MTBF = ${r.mtbf}j</div>
+        <div class="alert-desc"><strong>${r.composant}</strong> — ${r.action}</div>
+        <div class="alert-date">Urgence : <span style="font-family:var(--mono);color:${urgColor(r.urgence)}">${r.urgence}</span> · Dernière panne : ${formatDate(r.lastPanne)} · ${daysSince(r.lastPanne)} jours</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+/* =================== ADD INCIDENT =================== */
+function addIncident(){
+  const date=document.getElementById('inc-date').value;
+  const rame=document.getElementById('inc-rame').value;
+  const type=document.getElementById('inc-type').value;
+  const composant=document.getElementById('inc-composant').value;
+  const lieu=document.getElementById('inc-lieu').value;
+  const retard=parseInt(document.getElementById('inc-retard').value)||0;
+  const gravite=document.getElementById('inc-gravite').value;
+  const desc=document.getElementById('inc-desc').value||'—';
+  if(!date||!rame||!type||!composant){showToast('Veuillez remplir tous les champs obligatoires.','error');return;}
+  INCIDENTS.unshift({date,rame,type,composant,lieu,retard,gravite,desc,_new:true});
+  const r=RAMES.find(x=>x.id===rame);
+  if(r){
+    r.pannes++;
+    r.lastPanne=date;
+    const rIncs=INCIDENTS.filter(i=>i.rame===rame).sort((a,b)=>a.date.localeCompare(b.date));
+    if(rIncs.length>=2){
+      let gaps=[];
+      for(let i=1;i<rIncs.length;i++){
+        const diff=Math.round((new Date(rIncs[i].date)-new Date(rIncs[i-1].date))/(86400000));
+        if(diff>0)gaps.push(diff);
+      }
+      if(gaps.length>0){const nm=+(gaps.reduce((a,b)=>a+b,0)/gaps.length).toFixed(1);if(nm>0)r.mtbf=nm;}
+    }
+  }
+  document.getElementById('kpi-total').textContent=966+INCIDENTS.filter(i=>i._new).length;
+  document.getElementById('kpi-critical').textContent=RAMES.filter(x=>getP30(x)>=80).length;
+  document.getElementById('badge-critical').textContent=RAMES.filter(x=>getP30(x)>=70).length;
+  destroyCharts();
+  setTimeout(()=>{initDashCharts();renderDashAlerts();},50);
+  showToast('Incident enregistré — '+rame+' · '+composant+' · données mises à jour');
+  clearForm();
+  setTimeout(()=>showPage('history',document.querySelector('.nav-item:nth-child(4)')),1200);
+}
+function clearForm(){
+  document.getElementById('inc-rame').value='';
+  document.getElementById('inc-type').value='';
+  document.getElementById('inc-composant').value='';
+  document.getElementById('inc-retard').value='';
+  document.getElementById('inc-gravite').value='critique';
+  document.getElementById('inc-desc').value='';
+}
+function showToast(msg,type){
+  const t=document.getElementById('toast');
+  document.getElementById('toast-msg').textContent=msg;
+  t.style.borderColor=type==='error'?'rgba(255,68,68,0.4)':'rgba(0,230,118,0.4)';
+  document.querySelector('.toast-dot').style.background=type==='error'?'var(--red)':'var(--green)';
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),3500);
+}
+
+/* Close detail on outside click */
+document.addEventListener('click',e=>{
+  const dp=document.getElementById('detail-panel');
+  if(dp.classList.contains('open')&&!dp.contains(e.target)&&!e.target.closest('.rame-card')){
+    closeDetail();
+  }
+});
+</script>
+</body>
+</html>
